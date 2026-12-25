@@ -1,1 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yatra — Smart Patna Travel Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #07090f;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
 
+    /* Animated Aurora Background */
+    .aurora-blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.35;
+      pointer-events: none;
+      transition: background 0.9s ease, transform 0.9s ease;
+      animation: floatBlob 12s infinite alternate ease-in-out;
+      z-index: 0;
+    }
+    .blob-1 { width: 520px; height: 520px; top: -120px; left: -100px; }
+    .blob-2 { width: 460px; height: 460px; bottom: -120px; right: -80px; animation-delay: -5s; }
+    .blob-3 { width: 320px; height: 320px; top: 40%; left: 50%; transform: translateX(-50%); opacity: 0.18; animation-delay: -2s; }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    /* Subtle Grid Overlay */
+    .bg-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Glass Card */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Active Buttons */
+    .vibe-btn.active {
+      background: linear-gradient(135deg, #f97316, #f59e0b);
+      color: #09090b;
+      border-color: transparent;
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.45);
+      transform: translateY(-1px);
+    }
+    .dur-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(251, 146, 60, 0.7);
+      box-shadow: 0 0 18px rgba(251, 146, 60, 0.2);
+    }
+
+    /* Staggered Card Reveal */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-grid relative">
+
+  <!-- Dynamic Aurora Orbs -->
+  <div id="blob1" class="aurora-blob blob-1 bg-orange-500"></div>
+  <div id="blob2" class="aurora-blob blob-2 bg-indigo-600"></div>
+  <div id="blob3" class="aurora-blob blob-3 bg-amber-400"></div>
+
+  <!-- Navbar -->
+  <nav class="relative z-20 border-b border-white/10 bg-slate-950/40 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-orange-500/30">
+          Y
+        </div>
+        <span class="text-white font-extrabold text-xl tracking-tight">Yatra</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 text-slate-200 text-xs font-medium border border-white/10">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span data-i18n="liveBadge">Smart Closed-Day Filter Live</span>
+        </span>
+        <button id="langToggle" type="button"
+          class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-orange-500 hover:text-slate-950 text-white text-xs font-bold border border-white/15 transition">
+          🌐 हिंदी
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 pt-12 pb-20">
+
+    <!-- Hero -->
+    <div class="text-center mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 border border-orange-400/25 text-orange-300 text-xs font-bold uppercase tracking-widest mb-4">
+        ✨ <span data-i18n="heroTag">Discover Historic Pataliputra</span>
+      </div>
+      <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight mb-4" data-i18n="heroTitle">
+        Plan Your Perfect <span class="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent">Patna</span> Day Trip
+      </h1>
+      <p class="text-slate-400 text-base md:text-lg max-w-xl mx-auto" data-i18n="heroSub">
+        Avoid Monday closures, get curated local tips, and generate a smart Google Maps itinerary in one click.
+      </p>
+    </div>
+
+    <!-- Interactive Planner Card -->
+    <form id="tripForm" class="glass-panel rounded-3xl p-6 md:p-8 shadow-2xl shadow-black/50">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Day -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="labelDay">
+            1. Select Day
+          </label>
+          <select id="day" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-4 py-3.5 text-white font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400 transition">
+            <option value="Monday">Monday (Smart Filter Active)</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday" selected>Sunday</option>
+          </select>
+        </div>
+
+        <!-- Duration -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="labelDuration">
+            2. Trip Duration
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-dur="half_day" class="dur-btn py-3.5 px-4 rounded-xl border border-white/15 bg-white/5 text-sm font-semibold text-slate-300 hover:bg-white/10 transition" data-i18n="halfDay">
+              ⏱️ Half Day (2)
+            </button>
+            <button type="button" data-dur="full_day" class="dur-btn active py-3.5 px-4 rounded-xl border border-white/15 bg-white/5 text-sm font-semibold text-slate-300 hover:bg-white/10 transition" data-i18n="fullDay">
+              ☀️ Full Day (4)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vibe Chips -->
+      <div class="mb-7">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3" data-i18n="labelVibe">
+          3. Choose Your Vibe
+        </label>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" data-vibe="all" class="vibe-btn active px-4 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-slate-200 hover:border-orange-400/60 transition" data-i18n="vibeAll">✨ All Mix</button>
+          <button type="button" data-vibe="history" class="vibe-btn px-4 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-slate-200 hover:border-orange-400/60 transition" data-i18n="vibeHistory">🏛️ History</button>
+          <button type="button" data-vibe="museum" class="vibe-btn px-4 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-slate-200 hover:border-orange-400/60 transition" data-i18n="vibeMuseum">🖼️ Museum</button>
+          <button type="button" data-vibe="nature" class="vibe-btn px-4 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-slate-200 hover:border-orange-400/60 transition" data-i18n="vibeNature">🌊 Nature & Ganga</button>
+          <button type="button" data-vibe="spiritual" class="vibe-btn px-4 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-slate-200 hover:border-orange-400/60 transition" data-i18n="vibeSpiritual">🙏 Spiritual</button>
+          <button type="button" data-vibe="park" class="vibe-btn px-4 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-slate-200 hover:border-orange-400/60 transition" data-i18n="vibePark">🌳 Parks</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" data-i18n="submitBtn"
+        class="w-full py-4 rounded-2xl font-extrabold text-slate-950 text-base bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-300 hover:brightness-110 shadow-lg shadow-orange-500/25 transition transform active:scale-[0.99]">
+        Generate My Patna Itinerary →
+      </button>
+    </form>
+
+    <!-- Smart Alert Banner -->
+    <div id="alertBox" class="hidden mt-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-sm md:text-base flex items-start gap-3">
+      <span class="text-xl">⚠️</span>
+      <div>
+        <p class="font-bold text-amber-300" data-i18n="alertTitle">Smart Day Alert</p>
+        <p id="alertText" class="text-amber-100/90 mt-0.5"></p>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="errorBox" class="hidden mt-6 p-4 rounded-2xl bg-red-500/10 border border-red-400/30 text-red-200 text-sm font-medium"></div>
+
+    <!-- Loading Skeleton -->
+    <div id="loadingSkeleton" class="hidden mt-10 space-y-4">
+      <div class="h-32 rounded-2xl bg-white/5 animate-pulse border border-white/10"></div>
+      <div class="h-32 rounded-2xl bg-white/5 animate-pulse border border-white/10"></div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="hidden mt-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white" data-i18n="resultsHeading">Your Custom Itinerary</h2>
+          <p id="tripStats" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button id="copyBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition">
+          📋 Copy Plan
+        </button>
+      </div>
+
+      <div id="results" class="space-y-5 relative before:hidden md:before:block before:absolute before:left-6 before:top-6 before:bottom-6 before:w-0.5 before:bg-gradient-to-b before:from-orange-500 before:via-amber-400/40 before:to-transparent"></div>
+    </div>
+
+    <!-- Popular Spots Preview -->
+    <section id="popularSection" class="mt-12">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4" data-i18n="popularHeading">Top Attractions Covered in Patna</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-panel p-4 rounded-2xl hover:border-orange-400/40 transition">
+          <div class="text-2xl mb-2">🏛️</div>
+          <h3 class="font-bold text-sm text-white">Golghar</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Closed Mondays</p>
+        </div>
+        <div class="glass-panel p-4 rounded-2xl hover:border-orange-400/40 transition">
+          <div class="text-2xl mb-2">🖼️</div>
+          <h3 class="font-bold text-sm text-white">Bihar Museum</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Closed Mondays</p>
+        </div>
+        <div class="glass-panel p-4 rounded-2xl hover:border-emerald-400/40 transition">
+          <div class="text-2xl mb-2">🙏</div>
+          <h3 class="font-bold text-sm text-white">Patna Sahib</h3>
+          <p class="text-xs text-emerald-400 font-medium mt-0.5">Open Daily</p>
+        </div>
+        <div class="glass-panel p-4 rounded-2xl hover:border-emerald-400/40 transition">
+          <div class="text-2xl mb-2">🌊</div>
+          <h3 class="font-bold text-sm text-white">JP Ganga Path</h3>
+          <p class="text-xs text-emerald-400 font-medium mt-0.5">Open Daily</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Dynamic Aurora Theme per Vibe
+    const vibeThemes = {
+      all:       ["#f97316", "#4f46e5", "#f59e0b"],
+      history:   ["#d97706", "#be123c", "#fbbf24"],
+      museum:    ["#6366f1", "#7c3aed", "#38bdf8"],
+      nature:    ["#10b981", "#0284c7", "#34d399"],
+      spiritual: ["#f97316", "#ea580c", "#fde047"],
+      park:      ["#22c55e", "#0d9488", "#86efac"]
+    };
+
+    function setAuroraTheme(vibe) {
+      const colors = vibeThemes[vibe] || vibeThemes.all;
+      document.getElementById("blob1").style.background = colors[0];
+      document.getElementById("blob2").style.background = colors[1];
+      document.getElementById("blob3").style.background = colors[2];
+    }
+
+    // Translations
+    const translations = {
+      en: {
+        toggleBtn: "🌐 हिंदी",
+        liveBadge: "Smart Closed-Day Filter Live",
+        heroTag: "Discover Historic Pataliputra",
+        heroTitle: 'Plan Your Perfect <span class="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent">Patna</span> Day Trip',
+        heroSub: "Avoid Monday closures, get curated local tips, and generate a smart Google Maps itinerary in one click.",
+        labelDay: "1. Select Day",
+        labelDuration: "2. Trip Duration",
+        halfDay: "⏱️ Half Day (2)",
+        fullDay: "☀️ Full Day (4)",
+        labelVibe: "3. Choose Your Vibe",
+        vibeAll: "✨ All Mix",
+        vibeHistory: "🏛️ History",
+        vibeMuseum: "🖼️ Museum",
+        vibeNature: "🌊 Nature & Ganga",
+        vibeSpiritual: "🙏 Spiritual",
+        vibePark: "🌳 Parks",
+        submitBtn: "Generate My Patna Itinerary →",
+        loadingBtn: "Generating Smart Plan...",
+        alertTitle: "Smart Day Alert",
+        resultsHeading: "Your Custom Itinerary",
+        popularHeading: "Top Attractions Covered in Patna"
+      },
+      hi: {
+        toggleBtn: "🌐 English",
+        liveBadge: "स्मार्ट क्लोज्ड-डे फ़िल्टर लाइव",
+        heroTag: "ऐतिहासिक पाटलिपुत्र की सैर करें",
+        heroTitle: 'अपनी परफेक्ट <span class="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent">पटना</span> यात्रा प्लान करें',
+        heroSub: "सोमवार की छुट्टी से बचें, लोकल टिप्स पाएं और एक क्लिक में Google Maps के साथ स्मार्ट प्लान बनाएं।",
+        labelDay: "1. दिन चुनें",
+        labelDuration: "2. यात्रा का समय",
+        halfDay: "⏱️ हाफ डे (2 जगहें)",
+        fullDay: "☀️ फुल डे (4 जगहें)",
+        labelVibe: "3. अपनी पसंद (Vibe) चुनें",
+        vibeAll: "✨ सभी मिक्स",
+        vibeHistory: "🏛️ इतिहास",
+        vibeMuseum: "🖼️ म्यूज़ियम",
+        vibeNature: "🌊 नेचर और गंगा",
+        vibeSpiritual: "🙏 आध्यात्मिक",
+        vibePark: "🌳 पार्क",
+        submitBtn: "मेरा पटना ट्रिप प्लान बनाएं →",
+        loadingBtn: "प्लान तैयार हो रहा है...",
+        alertTitle: "स्मार्ट डे अलर्ट",
+        resultsHeading: "आपका कस्टम ट्रिप प्लान",
+        popularHeading: "पटना के प्रमुख पर्यटन स्थल"
+      }
+    };
+
+    let currentLang = "en";
+    const langToggle = document.getElementById("langToggle");
+
+    langToggle.addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "hi" : "en";
+      const t = translations[currentLang];
+      langToggle.textContent = t.toggleBtn;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.innerHTML = t[key];
+      });
+    });
+
+    let selectedVibe = "all";
+    let selectedDuration = "full_day";
+    let lastItineraryData = null;
+
+    document.querySelectorAll(".vibe-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".vibe-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedVibe = btn.dataset.vibe;
+        setAuroraTheme(selectedVibe);
+      });
+    });
+
+    document.querySelectorAll(".dur-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".dur-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDuration = btn.dataset.dur;
+      });
+    });
+
+    const form = document.getElementById("tripForm");
+    const resultsDiv = document.getElementById("results");
+    const resultsSection = document.getElementById("resultsSection");
+    const popularSection = document.getElementById("popularSection");
+    const loadingSkeleton = document.getElementById("loadingSkeleton");
+    const tripStats = document.getElementById("tripStats");
+    const alertBox = document.getElementById("alertBox");
+    const alertText = document.getElementById("alertText");
+    const errorBox = document.getElementById("errorBox");
+    const submitBtn = document.getElementById("submitBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      resultsDiv.innerHTML = "";
+      alertBox.classList.add("hidden");
+      errorBox.classList.add("hidden");
+      resultsSection.classList.add("hidden");
+      loadingSkeleton.classList.remove("hidden");
+      submitBtn.textContent = translations[currentLang].loadingBtn;
+      submitBtn.disabled = true;
+
+      const payload = {
+        day: document.getElementById("day").value,
+        vibe: selectedVibe,
+        duration: selectedDuration,
+      };
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/plan-trip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) throw new Error("Backend error");
+        const data = await res.json();
+        lastItineraryData = data;
+
+        loadingSkeleton.classList.add("hidden");
+
+        if (data.alert) {
+          alertText.textContent = data.alert;
+          alertBox.classList.remove("hidden");
+        }
+
+        if (data.itinerary && data.itinerary.length > 0) {
+          popularSection.classList.add("hidden");
+          resultsSection.classList.remove("hidden");
+
+          const totalHrs = data.itinerary.reduce((sum, p) => sum + (p.duration_hrs || 1.5), 0);
+          tripStats.textContent = `${data.total_places} Stops • ${data.day} • Est. ${totalHrs} hrs total`;
+
+          data.itinerary.forEach((place, index) => {
+            const card = document.createElement("div");
+            card.className = "md:pl-14 relative animate-card";
+            card.style.animationDelay = `${index * 0.12}s`;
+            card.innerHTML = `
+              <div class="hidden md:flex absolute left-2 top-6 w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-slate-950 font-extrabold text-sm items-center justify-center shadow-lg shadow-orange-500/30 ring-4 ring-[#07090f]">
+                ${index + 1}
+              </div>
+              <div class="glass-panel rounded-2xl p-6 hover:border-orange-400/40 transition">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-500/20 text-orange-300 border border-orange-400/30">
+                    🕒 ${place.suggested_time}
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-200 capitalize border border-white/10">
+                      ${place.category}
+                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                      🎟️ ${place.entry_fee}
+                    </span>
+                  </div>
+                </div>
+                <h3 class="text-xl font-extrabold text-white mb-1">${place.name}</h3>
+                <p class="text-xs font-medium text-slate-400 mb-4">Timings: ${place.timings} • Est. Visit: ${place.duration_hrs} hrs</p>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 mb-3 text-sm text-slate-200">
+                  <span class="font-bold text-amber-300">💡 Local Tip:</span> ${place.tip}
+                </div>
+                ${place.nearby_food ? `
+                <div class="bg-orange-500/10 border border-orange-400/25 rounded-xl p-3 mb-4 text-xs text-orange-200 flex items-center justify-between gap-2">
+                  <span>🍽️ <strong>Nearby Stop:</strong> ${place.nearby_food}</span>
+                  <span class="px-2 py-0.5 rounded bg-orange-500/30 text-[10px] font-bold uppercase tracking-wider text-orange-100">Featured</span>
+                </div>
+                ` : ''}
+                <div class="flex flex-wrap gap-3">
+                  <a href="${place.maps_url}" target="_blank"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-white hover:bg-orange-400 transition">
+                    📍 Open in Google Maps →
+                  </a>
+                  <a href="${place.cab_url || 'https://m.uber.com/'}" target="_blank"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-white/10 hover:bg-emerald-500 hover:text-slate-950 border border-white/15 transition">
+                    🚕 Book Cab
+                  </a>
+                </div>
+              </div>
+            `;
+            resultsDiv.appendChild(card);
+          });
+        }
+      } catch (err) {
+        loadingSkeleton.classList.add("hidden");
+        errorBox.textContent = "Backend connect nahi ho paya! Make sure terminal me 'uvicorn main:app --reload' chal raha hai.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        submitBtn.textContent = translations[currentLang].submitBtn;
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Copy Itinerary to Clipboard
+    copyBtn.addEventListener("click", () => {
+      if (!lastItineraryData) return;
+      const lines = [`🗺️ Yatra — Patna Itinerary (${lastItineraryData.day})`];
+      lastItineraryData.itinerary.forEach((p, i) => {
+        lines.push(`${i + 1}. ${p.suggested_time} - ${p.name} (${p.entry_fee}) | ${p.maps_url}`);
+      });
+      navigator.clipboard.writeText(lines.join("\n"));
+      copyBtn.textContent = "✅ Copied!";
+      setTimeout(() => copyBtn.textContent = "📋 Copy Plan", 2000);
+    });
+  </script>
+</body>
+</html>
