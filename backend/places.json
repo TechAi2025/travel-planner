@@ -1,1 +1,68 @@
-
+[
+  {
+    "id": 1,
+    "name": "Golghar",
+    "category": "history",
+    "closed_on": "Monday",
+    "timings": "9:00 AM - 5:00 PM",
+    "duration_hrs": 1.5,
+    "entry_fee": "₹10",
+    "tip": "सुबह या शाम को जाएं, ऊपर से गंगा और शहर का अच्छा नज़ारा दिखता है।",
+    "maps_url": "https://maps.google.com/?q=Golghar,Patna"
+  },
+  {
+    "id": 2,
+    "name": "Bihar Museum",
+    "category": "museum",
+    "closed_on": "Monday",
+    "timings": "10:00 AM - 7:00 PM",
+    "duration_hrs": 2.5,
+    "entry_fee": "₹100 (Students: ₹50)",
+    "tip": "यहाँ घूमने में कम से कम 2 घंटे लगते हैं, AC हॉल है तो दोपहर के लिए बेस्ट है।",
+    "maps_url": "https://maps.google.com/?q=Bihar+Museum,Patna"
+  },
+  {
+    "id": 3,
+    "name": "Buddha Smriti Park",
+    "category": "park",
+    "closed_on": "Monday",
+    "timings": "9:00 AM - 7:00 PM",
+    "duration_hrs": 1.5,
+    "entry_fee": "₹20",
+    "tip": "पटना जंक्शन के बिल्कुल पास है, शांत माहौल और शाम के लेज़र शो के लिए मशहूर।",
+    "maps_url": "https://maps.google.com/?q=Buddha+Smriti+Park,Patna"
+  },
+  {
+    "id": 4,
+    "name": "Sanjay Gandhi Biological Park (Patna Zoo)",
+    "category": "nature",
+    "closed_on": "Monday",
+    "timings": "9:00 AM - 5:30 PM",
+    "duration_hrs": 3.0,
+    "entry_fee": "₹50",
+    "tip": "सुबह जल्दी जाएं, अंदर बैटरी कार और बोटिंग भी मिलती है।",
+    "maps_url": "https://maps.google.com/?q=Patna+Zoo,Patna"
+  },
+  {
+    "id": 5,
+    "name": "Takht Sri Patna Sahib",
+    "category": "spiritual",
+    "closed_on": "None",
+    "timings": "Open 24 Hours",
+    "duration_hrs": 1.5,
+    "entry_fee": "Free",
+    "tip": "सोमवार को भी खुला रहता है। सिर ढकने के लिए रुमाल साथ रखें।",
+    "maps_url": "https://maps.google.com/?q=Takht+Sri+Patna+Sahib"
+  },
+  {
+    "id": 6,
+    "name": "JP Ganga Path (Patna Marine Drive)",
+    "category": "nature",
+    "closed_on": "None",
+    "timings": "Open 24 Hours",
+    "duration_hrs": 1.5,
+    "entry_fee": "Free",
+    "tip": "शाम 5 बजे के बाद सनसेट और स्ट्रीट फूड के लिए सबसे बढ़िया जगह।",
+    "maps_url": "https://maps.google.com/?q=JP+Ganga+Path,Patna"
+  }
+]
