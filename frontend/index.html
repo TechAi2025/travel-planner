@@ -202,10 +202,25 @@
           <h2 class="text-2xl font-extrabold text-white" data-i18n="resultsHeading">Your Custom Itinerary</h2>
           <p id="tripStats" class="text-xs text-slate-400 mt-1"></p>
         </div>
-        <button id="copyBtn" type="button"
-          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition">
-          📋 Copy Plan
-        </button>
+        // Open Full Multi-Stop Google Maps Route
+document.getElementById("fullRouteBtn").addEventListener("click", () => {
+  if (!lastItineraryData || !lastItineraryData.itinerary.length) return;
+  const stops = lastItineraryData.itinerary
+    .map(p => encodeURIComponent(`${p.name}, Patna`))
+    .join("/");
+  window.open(`https://www.google.com/maps/dir/${stops}`, "_blank");
+});
+
+// Share Itinerary on WhatsApp
+document.getElementById("whatsappBtn").addEventListener("click", () => {
+  if (!lastItineraryData) return;
+  const lines = [`🗺️ *Yatra — Patna Itinerary (${lastItineraryData.day})*`];
+  lastItineraryData.itinerary.forEach((p, i) => {
+    lines.push(`${i + 1}. ${p.suggested_time} - *${p.name}* (${p.entry_fee})`);
+  });
+  lines.push(`\nPlan yours: https://travel-planner-frontend-woad.vercel.app`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+});
       </div>
 
       <div id="results" class="space-y-5 relative before:hidden md:before:block before:absolute before:left-6 before:top-6 before:bottom-6 before:w-0.5 before:bg-gradient-to-b before:from-orange-500 before:via-amber-400/40 before:to-transparent"></div>
@@ -464,6 +479,43 @@
       copyBtn.textContent = "✅ Copied!";
       setTimeout(() => copyBtn.textContent = "📋 Copy Plan", 2000);
     });
+    // Open Full Multi-Stop Google Maps Route
+document.getElementById("fullRouteBtn").addEventListener("click", () => {
+  if (!lastItineraryData || !lastItineraryData.itinerary.length) return;
+  const stops = lastItineraryData.itinerary
+    .map(p => encodeURIComponent(`${p.name}, Patna`))
+    .join("/");
+  window.open(`https://www.google.com/maps/dir/${stops}`, "_blank");
+});
+
+// Share Itinerary on WhatsApp
+document.getElementById("whatsappBtn").addEventListener("click", () => {
+  if (!lastItineraryData) return;
+  const lines = [`🗺️ *Yatra — Patna Itinerary (${lastItineraryData.day})*`];
+  lastItineraryData.itinerary.forEach((p, i) => {
+    lines.push(`${i + 1}. ${p.suggested_time} - *${p.name}* (${p.entry_fee})`);
+  });
+  lines.push(`\nPlan yours: https://travel-planner-frontend-woad.vercel.app`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+});// Open Full Multi-Stop Google Maps Route
+document.getElementById("fullRouteBtn").addEventListener("click", () => {
+  if (!lastItineraryData || !lastItineraryData.itinerary.length) return;
+  const stops = lastItineraryData.itinerary
+    .map(p => encodeURIComponent(`${p.name}, Patna`))
+    .join("/");
+  window.open(`https://www.google.com/maps/dir/${stops}`, "_blank");
+});
+
+// Share Itinerary on WhatsApp
+document.getElementById("whatsappBtn").addEventListener("click", () => {
+  if (!lastItineraryData) return;
+  const lines = [`🗺️ *Yatra — Patna Itinerary (${lastItineraryData.day})*`];
+  lastItineraryData.itinerary.forEach((p, i) => {
+    lines.push(`${i + 1}. ${p.suggested_time} - *${p.name}* (${p.entry_fee})`);
+  });
+  lines.push(`\nPlan yours: https://travel-planner-frontend-woad.vercel.app`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+});
   </script>
 </body>
 </html>
