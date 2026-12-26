@@ -46,14 +46,25 @@ def plan_trip(req: TripRequest):
     # 3. Half Day (2 जगहें) या Full Day (4 जगहें) का स्लॉट बनाओ
     limit = 2 if req.duration == "half_day" else 4
     selected = filtered[:limit]
+# Smart Time-of-Day Sorting (Morning -> Afternoon -> Evening)
+    def get_time_priority(place):
+        text = (place.get("name", "") + " " + place.get("tip", "")).lower()
+        if any(k in text for k in ["ganga path", "marine drive", "ghat", "sunset", "शाम", "evening"]):
+            return 3  # Evening
+        if any(k in text for k in ["museum", "planetarium", "दोपहर", "ac"]):
+            return 2  # Afternoon
+        return 1      # Morning
+    selected.sort(key=get_time_priority)
 
     time_slots = ["9:30 AM", "12:00 PM", "3:00 PM", "5:30 PM"]
     itinerary = []
     for i, place in enumerate(selected):
         item = place.copy()
-        item["suggested_time"] = time_slots[i]
+        if get_time_priority(place) == 3 and i == len(selected) - 1:
+            item["suggested_time"] = "5:30 PM"
+        else:
+            item["suggested_time"] = time_slots[i]
         itinerary.append(item)
-
     alert = ""
     if req.day.lower() == "monday":
         alert = "Note: सोमवार को पटना के ज़्यादातर म्यूज़ियम और पार्क बंद रहते हैं, इसलिए सिर्फ खुली हुई जगहें चुनी गई हैं।"
